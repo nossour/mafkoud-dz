@@ -29,20 +29,30 @@ input[type=checkbox]{width:auto}
 @media(prefers-reduced-motion:reduce){.tape{white-space:normal}.tape span{animation:none}}
 #ann{background:#ffd54a;color:#241b00;border:3px solid #b98900;border-radius:14px;padding:10px 14px;margin:12px 0;overflow-wrap:anywhere}
 .item img{max-width:100%;border-radius:8px;display:block}footer{text-align:center;margin-top:32px;font-weight:700}
+#ac{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px #0002;margin-bottom:20px;overflow:hidden}
+#ac summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}
+#ac summary::-webkit-details-marker{display:none}
+.av{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--g);font-size:1.4rem}
+#ac summary small{display:block;color:var(--mut)}
+.go{margin-inline-start:auto;font-size:1.3rem}#ac[open] .go{transform:rotate(180deg)}
+#ac .in{padding:0 14px 6px;border-top:1px solid var(--line)}
+#ac .found,#out{font-weight:700}#ac .found{background:var(--g);color:#fff;border:0}
+#who{overflow-wrap:anywhere}
 [hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="tape"><span id="tk">مرحباً بكم في MAFKOUD DZ. لا تدفع مالاً مقابل استرجاع غرضك.</span></div>
 <main>
+<details id="ac"><summary><span class="av">👤</span><span><b>حسابي</b><small>دخول أو تسجيل، وهو اختياري</small></span><span class="go">▾</span></summary>
+<div class="in">
+<form id="af"><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة السر (6 أحرف على الأقل)<input name="pass" type="password" minlength="6" required></label>
+<p class="two"><button name="in" class="found">دخول</button><button name="up">إنشاء حساب</button></p></form>
+<div id="me" hidden><p id="who"></p><p id="bell"></p><label><input type="checkbox" id="mine"> بلاغاتي فقط</label><button id="out">خروج</button></div>
+<p id="am" role="status"></p></div></details>
 <h1>MAFKOUD DZ</h1>
 <p>منصة جزائرية خاصة ومستقلة للمفقودات والموجودات. لا تمثل أي جهة رسمية.</p>
 <div id="ann" hidden><b>إعلان من الإدارة</b><div id="at"></div></div>
-<details id="ac"><summary>حسابي (اختياري، يمكنك التبليغ دون تسجيل)</summary>
-<form id="af"><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة السر (6 أحرف على الأقل)<input name="pass" type="password" minlength="6" required></label>
-<p class="two"><button name="in">دخول</button><button name="up">إنشاء حساب</button></p></form>
-<div id="me" hidden><p id="who"></p><p id="bell"></p><label><input type="checkbox" id="mine"> بلاغاتي فقط</label><button id="out">خروج</button></div>
-<p id="am" role="status"></p></details>
 <section id="adm" hidden><h2>لوحة الإدارة</h2><p id="stats"></p>
 <label>الإعلان المميز<textarea id="an" rows="2" maxlength="300"></textarea></label><button id="as">احفظ الإعلان</button>
 <h2>الرسائل الواردة</h2><div id="rl"></div></section>
