@@ -28,6 +28,7 @@ input[type=checkbox]{width:auto}
 @keyframes run{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.tape{white-space:normal}.tape span{animation:none}}
 #ann{background:#ffd54a;color:#241b00;border:3px solid #b98900;border-radius:14px;padding:10px 14px;margin:12px 0;overflow-wrap:anywhere}
+.item img{max-width:100%;border-radius:8px;display:block}footer{text-align:center;margin-top:32px;font-weight:700}
 [hidden]{display:none}
 </style>
 </head>
@@ -37,6 +38,14 @@ input[type=checkbox]{width:auto}
 <h1>MAFKOUD DZ</h1>
 <p>منصة جزائرية خاصة ومستقلة للمفقودات والموجودات. لا تمثل أي جهة رسمية.</p>
 <div id="ann" hidden><b>إعلان من الإدارة</b><div id="at"></div></div>
+<details id="ac"><summary>حسابي (اختياري، يمكنك التبليغ دون تسجيل)</summary>
+<form id="af"><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة السر (6 أحرف على الأقل)<input name="pass" type="password" minlength="6" required></label>
+<p class="two"><button name="in">دخول</button><button name="up">إنشاء حساب</button></p></form>
+<div id="me" hidden><p id="who"></p><p id="bell"></p><label><input type="checkbox" id="mine"> بلاغاتي فقط</label><button id="out">خروج</button></div>
+<p id="am" role="status"></p></details>
+<section id="adm" hidden><h2>لوحة الإدارة</h2><p id="stats"></p>
+<label>الإعلان المميز<textarea id="an" rows="2" maxlength="300"></textarea></label><button id="as">احفظ الإعلان</button>
+<h2>الرسائل الواردة</h2><div id="rl"></div></section>
 <div class="two">
 <button class="big lost" data-t="مفقود">أبلغ عن غرض مفقود</button>
 <button class="big found" data-t="موجود">أبلغ عن غرض موجود</button>
@@ -53,6 +62,7 @@ input[type=checkbox]{width:auto}
 <label>وصف عام (لا تكتب العلامات السرية)<textarea name="desc" rows="3" maxlength="400"></textarea></label>
 <label>علامة سرية لإثبات الملكية (لا تظهر)<input name="secret" maxlength="200"></label>
 <label>هاتفك (لا يظهر)<input name="phone" type="tel" maxlength="20"></label>
+<label>صورة (اختيارية، تظهر بعد موافقة الإدارة. لا تصوّر الوثائق)<input type="file" id="ph" accept="image/*"></label>
 <label><input type="checkbox" required> أوافق على الشروط والخصوصية أسفل الصفحة</label>
 <p><button class="found big">انشر البلاغ</button></p>
 <button type="button" id="cancel">إلغاء</button>
@@ -67,7 +77,7 @@ input[type=checkbox]{width:auto}
 </form>
 
 <h2>ابحث في البلاغات</h2>
-<input id="q" placeholder="اكتب اسم الغرض أو وصفه" aria-label="بحث">
+<input id="q" placeholder="اسم الغرض أو رقم البلاغ" aria-label="بحث">
 <div class="two" style="margin-top:8px">
 <select id="st" aria-label="نوع البلاغ"><option value="">مفقود وموجود</option><option>مفقود</option><option>موجود</option></select>
 <select id="sw" aria-label="الولاية"></select>
@@ -80,11 +90,14 @@ input[type=checkbox]{width:auto}
 <p>لا تنشر صور الوثائق ولا أرقامها. لا تدفع مالاً لمن يدّعي أنه وجد غرضك. سلّم الغرض في مكان عام بعد التأكد من العلامة السرية.</p>
 <details><summary>الشروط والخصوصية (مسودة تحتاج مراجعة قانونية)</summary>
 <p>أنت مسؤول عن صحة ما تكتب ومشروعية نشره. المنصة لا تستلم الأغراض ولا تحسم الملكية ولا تضمن الاسترجاع. يمكنها حذف المحتوى المخالف. لا تخص الأشخاص المفقودين ولا الحيوانات. البلاغ علني. الهاتف والعلامة السرية يُحفظان ولا يظهران للعامة، ويطّلع عليهما مدير المنصة فقط. لتعديل بلاغ أو حذفه راسل المدير. هذا لا يلغي أي التزام يفرضه القانون.</p></details>
+<footer>أحمد جماع - الجزائر<br>جانفي 2027</footer>
 </main>
 <script type="module">
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,writeBatch,serverTimestamp,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const db=getFirestore(initializeApp({apiKey:"AIzaSyDc4vN3zud1C9AC010uOz1fDdXPIKrR2lU",authDomain:"mafkoud-dz.firebaseapp.com",projectId:"mafkoud-dz",appId:"1:272763777360:web:ee62a03f31fea7ddfbfc55"}));
+import {getFirestore,collection,doc,writeBatch,runTransaction,getDoc,setDoc,updateDoc,serverTimestamp,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyDc4vN3zud1C9AC010uOz1fDdXPIKrR2lU",authDomain:"mafkoud-dz.firebaseapp.com",projectId:"mafkoud-dz",appId:"1:272763777360:web:ee62a03f31fea7ddfbfc55"});
+const db=getFirestore(app),auth=getAuth(app);
 const W="أدرار|الشلف|الأغواط|أم البواقي|باتنة|بجاية|بسكرة|بشار|البليدة|البويرة|تمنراست|تبسة|تلمسان|تيارت|تيزي وزو|الجزائر|الجلفة|جيجل|سطيف|سعيدة|سكيكدة|سيدي بلعباس|عنابة|قالمة|قسنطينة|المدية|مستغانم|المسيلة|معسكر|ورقلة|وهران|البيض|إليزي|برج بوعريريج|بومرداس|الطارف|تندوف|تيسمسيلت|الوادي|خنشلة|سوق أهراس|تيبازة|ميلة|عين الدفلى|النعامة|عين تموشنت|غرداية|غليزان|تيميمون|برج باجي مختار|أولاد جلال|بني عباس|عين صالح|عين قزام|تقرت|جانت|المغير|المنيعة|أفلو|بريكة|القنطرة|بئر العاتر|العريشة|قصر الشلالة|عين وسارة|مسعد|قصر البخاري|بوسعادة|الأبيض سيدي الشيخ".split("|");
 const C=["وثائق وأغراض شخصية","محافظ وحقائب","هواتف وإلكترونيات","مفاتيح","أغراض منزلية","أخرى"];
 const $=s=>document.querySelector(s),F=$("#form");
@@ -95,16 +108,17 @@ const R=$("#rf");
 const mask=s=>s.replace(/\S+@\S+/g,"[محجوب]").replace(/[0-9٠-٩](?:[\s.\-]?[0-9٠-٩]){5,}/g,"[رقم محجوب]");
 function el(tag,text,p){const e=document.createElement(tag);e.textContent=text;p.append(e);return e}
 function draw(){
- const q=$("#q").value.trim(),L=$("#list");L.textContent="";
- let r=data.filter(x=>(!$("#st").value||x.t==$("#st").value)&&(!$("#sw").value||x.w==$("#sw").value)&&(!$("#sc").value||x.cat==$("#sc").value)&&(x.name+" "+x.desc+" "+x.b+" "+x.place).includes(q));
+ const q=$("#q").value.trim().toLowerCase(),L=$("#list");L.textContent="";
+ let r=data.filter(x=>(!$("#st").value||x.t==$("#st").value)&&(!$("#sw").value||x.w==$("#sw").value)&&(!$("#sc").value||x.cat==$("#sc").value)&&(code(x)+" "+x.name+" "+x.desc+" "+x.b+" "+x.place).toLowerCase().includes(q)&&(!$("#mine").checked||x.uid==user?.uid));
  if($("#so").value=="o")r.reverse();
  if(!r.length)el("p",data.length?"لا يوجد بلاغ بهذه المواصفات.":"لا توجد بلاغات بعد. اضغط أحد الزرين في الأعلى.",L);
  r.forEach(x=>{
   const d=el("div","",L);d.className="item"+(x.t=="موجود"?" f":"");
-  el("b",x.t+": "+x.name,d);
+  el("b",(x.num?code(x)+" | ":"")+x.t+": "+x.name,d);
   el("small",[x.w,x.b,x.place,x.date,x.cat].filter(Boolean).join("، "),d);
   el("div",x.desc,d);
-  el("button",x.t=="مفقود"?"وجدت هذا الغرض":"هذا الغرض لي",d).onclick=()=>{target=x;$("#rt").textContent="بخصوص: "+x.name;$("#msg").textContent="";R.hidden=false;R.scrollIntoView()};
+  extra(x,d);
+  if(!x.done)el("button",x.t=="مفقود"?"وجدت هذا الغرض":"هذا الغرض لي",d).onclick=()=>{target=x;$("#rt").textContent="بخصوص: "+x.name;$("#msg").textContent="";R.hidden=false;R.scrollIntoView()};
   const m=data.find(y=>y.t!=x.t&&y.w==x.w&&y.cat==x.cat);
   if(m)el("small","اقتراح فقط: قد يشبه «"+m.name+"»",d);
  });
@@ -116,11 +130,18 @@ F.onsubmit=async e=>{
  const o=Object.fromEntries(new FormData(F)),btn=F.querySelector(".found");
  const max={name:80,b:50,place:80,desc:400},p={t:type,cat:o.cat,w:o.w,date:o.date,created:serverTimestamp()};
  for(const k in max)p[k]=mask(o[k]).slice(0,max[k]);
- const ref=doc(collection(db,"posts")),batch=writeBatch(db);
- batch.set(ref,p);batch.set(doc(db,"private",ref.id),{phone:o.phone,secret:o.secret});
  btn.disabled=true;$("#msg").textContent="جارٍ النشر...";
- try{await batch.commit();$("#msg").textContent="نُشر البلاغ.";F.reset();F.hidden=true}
- catch(err){$("#msg").textContent="لم يُنشر البلاغ. تحقق من الإنترنت وحاول مرة أخرى."}
+ try{
+  const file=$("#ph").files[0],img=file?await shrink(file):"";
+  const ref=doc(collection(db,"posts")),c=doc(db,"counters",type=="مفقود"?"lost":"found");
+  const num=await runTransaction(db,async t=>{
+   const n=((await t.get(c)).data()?.n||0)+1;
+   t.set(c,{n});t.set(ref,{...p,num:n,uid:auth.currentUser?.uid||"",img:!!img,done:false});
+   t.set(doc(db,"private",ref.id),{phone:o.phone,secret:o.secret});
+   if(img)t.set(doc(db,"images",ref.id),{data:img,ok:false});
+   return n});
+  $("#msg").textContent="نُشر البلاغ. رقمه: "+code({t:type,num})+" (احتفظ به)";F.reset();F.hidden=true;
+ }catch(err){$("#msg").textContent="لم يُنشر البلاغ. تحقق من الإنترنت وحاول مرة أخرى."}
  btn.disabled=false;
 };
 ["q","st","sw","sc","so"].forEach(i=>$("#"+i).oninput=draw);
@@ -128,16 +149,52 @@ $("#rc").onclick=()=>R.hidden=true;
 R.onsubmit=async e=>{
  e.preventDefault();
  const o=Object.fromEntries(new FormData(R)),btn=R.querySelector(".found"),batch=writeBatch(db);
- batch.set(doc(collection(db,"replies")),{post:target.id,title:target.name.slice(0,80),msg:o.msg.slice(0,400),phone:o.phone,created:serverTimestamp()});
+ batch.set(doc(collection(db,"replies")),{post:target.id,title:(code(target)+" "+target.name).slice(0,80),msg:o.msg.slice(0,400),phone:o.phone,created:serverTimestamp()});
  btn.disabled=true;
  try{await batch.commit();$("#msg").textContent="وصلت رسالتك إلى الإدارة.";R.reset();R.hidden=true}
  catch(err){$("#msg").textContent="لم تُرسل الرسالة. حاول مرة أخرى."}
  btn.disabled=false;$("#msg").scrollIntoView({block:"center"});
 };
 onSnapshot(doc(db,"ann","main"),d=>{const t=d.data()?.text;$("#ann").hidden=!t;if(t){$("#at").textContent=t;$("#tk").textContent=t}});
+let user=null,admin=false,pics={},stop;
+function code(x){return x.num?(x.t=="مفقود"?"MF-":"MW-")+String(x.num).padStart(4,"0"):""}
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);let q=.7,u=c.toDataURL("image/jpeg",q);while(u.length>200000&&q>.2)u=c.toDataURL("image/jpeg",q-=.1);return u}
+function sure(btn,run){btn.onclick=()=>{if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent="اضغط مرة أخرى للتأكيد";return}run().catch(()=>$("#msg").textContent="لم تنجح العملية.")}}
+function extra(x,d){
+ if(x.done)el("b","✓ تم استرجاع الغرض، البلاغ مغلق",d);
+ if(x.img){const im=el("img","",d);im.hidden=true;im.alt=x.name;
+  (pics[x.id]??=getDoc(doc(db,"images",x.id)).then(v=>v.data(),()=>null)).then(v=>{if(!v)return;im.src=v.data;im.hidden=false;
+   if(admin&&!v.ok){const k=el("button","وافق على الصورة",d);k.onclick=async()=>{await updateDoc(doc(db,"images",x.id),{ok:true});delete pics[x.id];draw()}}})}
+ if(admin||(user&&x.uid==user.uid)){
+  if(!x.done)sure(el("button","تم استرجاعه",d),()=>updateDoc(doc(db,"posts",x.id),{done:true}));
+  sure(el("button","حذف",d),()=>{const w=writeBatch(db);for(const c of ["posts","private","images"])w.delete(doc(db,c,x.id));return w.commit()});
+ }
+ if(admin){const k=el("button","بيانات صاحب البلاغ",d);k.onclick=async()=>{const v=(await getDoc(doc(db,"private",x.id))).data();k.textContent=v?"هاتف: "+v.phone+" | العلامة: "+v.secret:"لا توجد"}}
+}
+function bell(){
+ $("#stats").textContent="مفقود: "+data.filter(x=>x.t=="مفقود").length+" | موجود: "+data.filter(x=>x.t=="موجود").length+" | مسترجع: "+data.filter(x=>x.done).length;
+ const n=user?data.filter(x=>x.uid==user.uid&&!x.done&&data.some(y=>y.t!=x.t&&!y.done&&y.w==x.w&&y.cat==x.cat)).length:0;
+ $("#bell").textContent=n?"🔔 "+n+" من بلاغاتك لها تشابه محتمل":"";
+}
+$("#af").onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));
+ try{await (e.submitter.name=="up"?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,o.email,o.pass);$("#am").textContent="";e.target.reset()}
+ catch(err){$("#am").textContent="لم ينجح. تأكد من البريد وكلمة السر."}};
+$("#out").onclick=()=>signOut(auth);
+$("#mine").onchange=draw;
+$("#as").onclick=()=>setDoc(doc(db,"ann","main"),{text:$("#an").value}).then(()=>$("#as").textContent="حُفظ ✓");
+onAuthStateChanged(auth,async u=>{
+ user=u;pics={};stop?.();stop=null;
+ admin=!!u&&await getDoc(doc(db,"admins",u.uid)).then(v=>v.exists(),()=>false);
+ $("#af").hidden=!!u;$("#me").hidden=!u;$("#adm").hidden=!admin;$("#mine").checked=false;
+ $("#who").textContent=u?u.email+" | رمز الحساب: "+u.uid:"";
+ if(admin)stop=onSnapshot(query(collection(db,"replies"),orderBy("created","desc"),limit(50)),snap=>{
+  const L=$("#rl");L.textContent="";if(snap.empty)el("p","لا توجد رسائل.",L);
+  snap.forEach(r=>{const v=r.data(),d=el("div","",L);d.className="item";el("b","🔔 "+v.title,d);el("div",v.msg,d);el("div","هاتف: "+v.phone,d);sure(el("button","حذف",d),()=>writeBatch(db).delete(r.ref).commit())})});
+ draw();bell();
+});
 draw();
 onSnapshot(query(collection(db,"posts"),orderBy("created","desc"),limit(200)),
- snap=>{data=snap.docs.map(d=>({id:d.id,...d.data()}));draw()},
+ snap=>{data=snap.docs.map(d=>({id:d.id,...d.data()}));draw();bell()},
  ()=>$("#msg").textContent="تعذر تحميل البلاغات.");
 </script>
 </body>
