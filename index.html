@@ -38,19 +38,25 @@ input[type=checkbox]{width:auto}
 #ac .in{padding:0 14px 6px;border-top:1px solid var(--line)}
 #ac .found,#out{font-weight:700}#ac .found{background:var(--g);color:#fff;border:0}
 #who{overflow-wrap:anywhere}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head h1{font-size:1.7rem}
+.head #ac{position:relative;margin:0;border:2px solid var(--g);border-radius:30px;overflow:visible;flex:none}
+.head #ac summary{padding:4px 6px;padding-inline-end:12px;gap:6px}
+.head .av{width:34px;height:34px;font-size:1.1rem}.head #ac summary small,.head .go{display:none}
+.head #ac .in{position:absolute;left:0;top:calc(100% + 8px);width:min(300px,85vw);box-sizing:border-box;padding:10px 14px;background:var(--card);border:2px solid var(--g);border-radius:14px;box-shadow:0 8px 24px #0005;z-index:20}
 [hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="tape"><span id="tk">مرحباً بكم في MAFKOUD DZ. لا تدفع مالاً مقابل استرجاع غرضك.</span></div>
 <main>
+<div class="head"><h1>MAFKOUD DZ</h1>
 <details id="ac"><summary><span class="av">👤</span><span><b>حسابي</b><small>دخول أو تسجيل، وهو اختياري</small></span><span class="go">▾</span></summary>
 <div class="in">
 <form id="af"><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة السر (6 أحرف على الأقل)<input name="pass" type="password" minlength="6" required></label>
 <p class="two"><button name="in" class="found">دخول</button><button name="up">إنشاء حساب</button></p></form>
 <div id="me" hidden><p id="who"></p><p id="bell"></p><label><input type="checkbox" id="mine"> بلاغاتي فقط</label><button id="out">خروج</button></div>
 <p id="am" role="status"></p></div></details>
-<h1>MAFKOUD DZ</h1>
+</div>
 <p>منصة جزائرية خاصة ومستقلة للمفقودات والموجودات. لا تمثل أي جهة رسمية.</p>
 <div id="ann" hidden><b>إعلان من الإدارة</b><div id="at"></div></div>
 <section id="adm" hidden><h2>لوحة الإدارة</h2><p id="stats"></p>
