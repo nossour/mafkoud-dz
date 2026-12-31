@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAFKOUD DZ</title>
+<meta name="claude:search" content="نسخة تجريبية لمنصة جزائرية للتبليغ عن الأغراض المفقودة والموجودة. يكتب المستخدم بلاغاً ويبحث حسب الولاية والتصنيف. واجهة عربية للهاتف.">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#12251d;--mut:#566a61;--g:#00643c;--r:#b3202a;--line:#cfdbd5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1714;--card:#17231e;--ink:#e8f1ed;--mut:#9db3a9;--line:#2c3e36;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1714;--card:#17231e;--ink:#e8f1ed;--mut:#9db3a9;--line:#2c3e36;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{margin:0;font-size:2rem}h2{font-size:1.2rem;margin:24px 0 8px}
+.tape{background:var(--g);color:#fff;padding:6px 16px;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer;font-weight:700}
+.big{color:#fff;border:0;padding:22px 8px}.lost{background:var(--r)}.found{background:var(--g)}
+label{display:block;margin-top:10px}
+input[type=checkbox]{width:auto}
+.item{background:color-mix(in srgb,var(--r) 14%,var(--card));border:3px solid var(--r);border-radius:14px;padding:0 14px 12px;margin:18px 0;overflow:hidden;overflow-wrap:anywhere;box-shadow:0 4px 12px #0003}
+.item>b:first-child{display:block;margin:0 -14px 8px;padding:10px 14px;background:var(--r);color:#fff;font-size:1.15rem}
+.item.f{background:color-mix(in srgb,var(--g) 18%,var(--card));border-color:var(--g)}.item.f>b:first-child{background:var(--g)}
+.item small{color:var(--mut);display:block}
+.item button{width:auto;padding:4px 10px;font-size:.85rem;margin-top:6px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="tape">نسخة تجريبية: البلاغات المنشورة يراها الجميع</div>
+<main>
+<h1>MAFKOUD DZ</h1>
+<p>منصة جزائرية خاصة ومستقلة للمفقودات والموجودات. لا تمثل أي جهة رسمية.</p>
+<div class="two">
+<button class="big lost" data-t="مفقود">أبلغ عن غرض مفقود</button>
+<button class="big found" data-t="موجود">أبلغ عن غرض موجود</button>
+</div>
+
+<form id="form" hidden>
+<h2 id="ft"></h2>
+<label>اسم الغرض<input name="name" required maxlength="80" placeholder="مثال: محفظة سوداء"></label>
+<label>التصنيف<select name="cat" required></select></label>
+<label>الولاية<select name="w" required></select></label>
+<label>البلدية<input name="b" maxlength="50"></label>
+<label>المكان التقريبي<input name="place" maxlength="80"></label>
+<label>التاريخ<input type="date" name="date"></label>
+<label>وصف عام (لا تكتب العلامات السرية)<textarea name="desc" rows="3" maxlength="400"></textarea></label>
+<label>علامة سرية لإثبات الملكية (لا تظهر)<input name="secret" maxlength="200"></label>
+<label>هاتفك (لا يظهر)<input name="phone" type="tel" maxlength="20"></label>
+<label><input type="checkbox" required> أوافق على الشروط والخصوصية أسفل الصفحة</label>
+<p><button class="found big">انشر البلاغ</button></p>
+<button type="button" id="cancel">إلغاء</button>
+</form>
+<p id="msg" role="status"></p>
+
+<h2>ابحث في البلاغات</h2>
+<input id="q" placeholder="اكتب اسم الغرض أو وصفه" aria-label="بحث">
+<div class="two" style="margin-top:8px">
+<select id="st" aria-label="نوع البلاغ"><option value="">مفقود وموجود</option><option>مفقود</option><option>موجود</option></select>
+<select id="sw" aria-label="الولاية"></select>
+<select id="sc" aria-label="التصنيف"></select>
+<select id="so" aria-label="الترتيب"><option value="n">الأحدث أولاً</option><option value="o">الأقدم أولاً</option></select>
+</div>
+<div id="list"></div>
+
+<h2>للسلامة</h2>
+<p>لا تنشر صور الوثائق ولا أرقامها. لا تدفع مالاً لمن يدّعي أنه وجد غرضك. سلّم الغرض في مكان عام بعد التأكد من العلامة السرية.</p>
+<details><summary>الشروط والخصوصية (مسودة تحتاج مراجعة قانونية)</summary>
+<p>أنت مسؤول عن صحة ما تكتب ومشروعية نشره. المنصة لا تستلم الأغراض ولا تحسم الملكية ولا تضمن الاسترجاع. يمكنها حذف المحتوى المخالف. لا تخص الأشخاص المفقودين ولا الحيوانات. البلاغ علني. الهاتف والعلامة السرية يُحفظان ولا يظهران للعامة، ويطّلع عليهما مدير المنصة فقط. لتعديل بلاغ أو حذفه راسل المدير. هذا لا يلغي أي التزام يفرضه القانون.</p></details>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,writeBatch,serverTimestamp,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyDc4vN3zud1C9AC010uOz1fDdXPIKrR2lU",authDomain:"mafkoud-dz.firebaseapp.com",projectId:"mafkoud-dz",appId:"1:272763777360:web:ee62a03f31fea7ddfbfc55"}));
+const W="أدرار|الشلف|الأغواط|أم البواقي|باتنة|بجاية|بسكرة|بشار|البليدة|البويرة|تمنراست|تبسة|تلمسان|تيارت|تيزي وزو|الجزائر|الجلفة|جيجل|سطيف|سعيدة|سكيكدة|سيدي بلعباس|عنابة|قالمة|قسنطينة|المدية|مستغانم|المسيلة|معسكر|ورقلة|وهران|البيض|إليزي|برج بوعريريج|بومرداس|الطارف|تندوف|تيسمسيلت|الوادي|خنشلة|سوق أهراس|تيبازة|ميلة|عين الدفلى|النعامة|عين تموشنت|غرداية|غليزان|تيميمون|برج باجي مختار|أولاد جلال|بني عباس|عين صالح|عين قزام|تقرت|جانت|المغير|المنيعة|أفلو|بريكة|القنطرة|بئر العاتر|العريشة|قصر الشلالة|عين وسارة|مسعد|قصر البخاري|بوسعادة|الأبيض سيدي الشيخ".split("|");
+const C=["وثائق وأغراض شخصية","محافظ وحقائب","هواتف وإلكترونيات","مفاتيح","أغراض منزلية","أخرى"];
+const $=s=>document.querySelector(s),F=$("#form");
+const fill=(el,a,first)=>{el.add(new Option(first,""));a.forEach(x=>el.add(new Option(x)))};
+fill(F.w,W,"اختر");fill(F.cat,C,"اختر");fill($("#sw"),W,"كل الولايات");fill($("#sc"),C,"كل التصنيفات");
+let data=[],type="";
+const mask=s=>s.replace(/\S+@\S+/g,"[محجوب]").replace(/[0-9٠-٩](?:[\s.\-]?[0-9٠-٩]){5,}/g,"[رقم محجوب]");
+function el(tag,text,p){const e=document.createElement(tag);e.textContent=text;p.append(e);return e}
+function draw(){
+ const q=$("#q").value.trim(),L=$("#list");L.textContent="";
+ let r=data.filter(x=>(!$("#st").value||x.t==$("#st").value)&&(!$("#sw").value||x.w==$("#sw").value)&&(!$("#sc").value||x.cat==$("#sc").value)&&(x.name+" "+x.desc+" "+x.b+" "+x.place).includes(q));
+ if($("#so").value=="o")r.reverse();
+ if(!r.length)el("p",data.length?"لا يوجد بلاغ بهذه المواصفات.":"لا توجد بلاغات بعد. اضغط أحد الزرين في الأعلى.",L);
+ r.forEach(x=>{
+  const d=el("div","",L);d.className="item"+(x.t=="موجود"?" f":"");
+  el("b",x.t+": "+x.name,d);
+  el("small",[x.w,x.b,x.place,x.date,x.cat].filter(Boolean).join("، "),d);
+  el("div",x.desc,d);
+  const m=data.find(y=>y.t!=x.t&&y.w==x.w&&y.cat==x.cat);
+  if(m)el("small","اقتراح فقط: قد يشبه «"+m.name+"»",d);
+ });
+}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{type=b.dataset.t;$("#ft").textContent="بلاغ عن غرض "+type;F.hidden=false;$("#msg").textContent="";F.scrollIntoView()});
+$("#cancel").onclick=()=>F.hidden=true;
+F.onsubmit=async e=>{
+ e.preventDefault();
+ const o=Object.fromEntries(new FormData(F)),btn=F.querySelector(".found");
+ const max={name:80,b:50,place:80,desc:400},p={t:type,cat:o.cat,w:o.w,date:o.date,created:serverTimestamp()};
+ for(const k in max)p[k]=mask(o[k]).slice(0,max[k]);
+ const ref=doc(collection(db,"posts")),batch=writeBatch(db);
+ batch.set(ref,p);batch.set(doc(db,"private",ref.id),{phone:o.phone,secret:o.secret});
+ btn.disabled=true;$("#msg").textContent="جارٍ النشر...";
+ try{await batch.commit();$("#msg").textContent="نُشر البلاغ.";F.reset();F.hidden=true}
+ catch(err){$("#msg").textContent="لم يُنشر البلاغ. تحقق من الإنترنت وحاول مرة أخرى."}
+ btn.disabled=false;
+};
+["q","st","sw","sc","so"].forEach(i=>$("#"+i).oninput=draw);
+draw();
+onSnapshot(query(collection(db,"posts"),orderBy("created","desc"),limit(200)),
+ snap=>{data=snap.docs.map(d=>d.data());draw()},
+ ()=>$("#msg").textContent="تعذر تحميل البلاغات.");
+</script>
+</body>
+</html>
