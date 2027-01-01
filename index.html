@@ -43,6 +43,12 @@ input[type=checkbox]{width:auto}
 .head #ac summary{padding:4px 6px;padding-inline-end:12px;gap:6px}
 .head .av{width:34px;height:34px;font-size:1.1rem}.head #ac summary small,.head .go{display:none}
 .head #ac .in{position:absolute;left:0;top:calc(100% + 8px);width:min(300px,85vw);box-sizing:border-box;padding:10px 14px;background:var(--card);border:2px solid var(--g);border-radius:14px;box-shadow:0 8px 24px #0005;z-index:20}
+.head #nb{width:auto;margin-inline-start:auto;position:relative;border-radius:30px;border:2px solid #5b2a9d;font-size:1.3rem;padding:4px 12px}
+#cnt{position:absolute;top:-10px;left:-8px;min-width:24px;height:24px;border-radius:12px;background:#5b2a9d;color:#fff;font:700 .85rem/24px system-ui;text-align:center}
+#pg{max-width:640px;margin:auto;padding:16px}
+.msg{background:#ece3fb;color:#24123f;border:2px solid #5b2a9d;border-radius:14px;padding:0 14px 12px;margin:16px 0;overflow-wrap:anywhere;box-shadow:0 4px 12px #0003}
+.msg>b{display:block;margin:0 -14px 8px;padding:10px 14px;background:#5b2a9d;color:#fff;border-radius:11px 11px 0 0}
+.msg small{display:block;opacity:.75}.msg button{width:auto;margin-top:8px;padding:4px 14px;background:#fff;color:#24123f}
 [hidden]{display:none}
 </style>
 </head>
@@ -50,6 +56,7 @@ input[type=checkbox]{width:auto}
 <div class="tape"><span id="tk">مرحباً بكم في MAFKOUD DZ. لا تدفع مالاً مقابل استرجاع غرضك.</span></div>
 <main>
 <div class="head"><h1>MAFKOUD DZ</h1>
+<button type="button" id="nb" hidden aria-label="الرسائل">🔔<span id="cnt">0</span></button>
 <details id="ac"><summary><span class="av">👤</span><span><b>حسابي</b><small>دخول أو تسجيل، وهو اختياري</small></span><span class="go">▾</span></summary>
 <div class="in">
 <form id="af"><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة السر (6 أحرف على الأقل)<input name="pass" type="password" minlength="6" required></label>
@@ -61,7 +68,7 @@ input[type=checkbox]{width:auto}
 <div id="ann" hidden><b>إعلان من الإدارة</b><div id="at"></div></div>
 <section id="adm" hidden><h2>لوحة الإدارة</h2><p id="stats"></p>
 <label>الإعلان المميز<textarea id="an" rows="2" maxlength="300"></textarea></label><button id="as">احفظ الإعلان</button>
-<h2>الرسائل الواردة</h2><div id="rl"></div></section>
+</section>
 <div class="two">
 <button class="big lost" data-t="مفقود">أبلغ عن غرض مفقود</button>
 <button class="big found" data-t="موجود">أبلغ عن غرض موجود</button>
@@ -108,6 +115,7 @@ input[type=checkbox]{width:auto}
 <p>أنت مسؤول عن صحة ما تكتب ومشروعية نشره. المنصة لا تستلم الأغراض ولا تحسم الملكية ولا تضمن الاسترجاع. يمكنها حذف المحتوى المخالف. لا تخص الأشخاص المفقودين ولا الحيوانات. البلاغ علني. الهاتف والعلامة السرية يُحفظان ولا يظهران للعامة، ويطّلع عليهما مدير المنصة فقط. لتعديل بلاغ أو حذفه راسل المدير. هذا لا يلغي أي التزام يفرضه القانون.</p></details>
 <footer>أحمد جماع - الجزائر<br>جانفي 2027</footer>
 </main>
+<section id="pg" hidden><button type="button" id="back">→ رجوع إلى الواجهة</button><h2>الرسائل الواردة</h2><div id="rl"></div></section>
 <script type="module">
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -201,13 +209,18 @@ $("#as").onclick=()=>setDoc(doc(db,"ann","main"),{text:$("#an").value}).then(()=
 onAuthStateChanged(auth,async u=>{
  user=u;pics={};stop?.();stop=null;
  admin=!!u&&await getDoc(doc(db,"admins",u.uid)).then(v=>v.exists(),()=>false);
- $("#af").hidden=!!u;$("#me").hidden=!u;$("#adm").hidden=!admin;$("#mine").checked=false;
+ $("#af").hidden=!!u;$("#me").hidden=!u;$("#adm").hidden=!admin;$("#nb").hidden=!admin;$("#cnt").textContent="0";$("#rl").textContent="";route();$("#mine").checked=false;
  $("#who").textContent=u?u.email+" | رمز الحساب: "+u.uid:"";
- if(admin)stop=onSnapshot(query(collection(db,"replies"),orderBy("created","desc"),limit(50)),snap=>{
+ if(admin)stop=onSnapshot(query(collection(db,"replies"),orderBy("created","desc")),snap=>{
+  $("#cnt").textContent=snap.size;
   const L=$("#rl");L.textContent="";if(snap.empty)el("p","لا توجد رسائل.",L);
-  snap.forEach(r=>{const v=r.data(),d=el("div","",L);d.className="item";el("b","🔔 "+v.title,d);el("div",v.msg,d);el("div","هاتف: "+v.phone,d);sure(el("button","حذف",d),()=>writeBatch(db).delete(r.ref).commit())})});
+  snap.forEach(r=>{const v=r.data(),d=el("div","",L);d.className="msg";el("b","✉️ "+v.title,d);el("div",v.msg,d);el("div","هاتف: "+v.phone,d);el("small",v.created?v.created.toDate().toLocaleString("ar-DZ"):"",d);sure(el("button","حذف",d),()=>writeBatch(db).delete(r.ref).commit())})});
  draw();bell();
 });
+function route(){const on=admin&&location.hash=="#messages";$("main").hidden=on;$("#pg").hidden=!on}
+$("#nb").onclick=()=>{location.hash="messages";scrollTo(0,0)};
+$("#back").onclick=()=>location.hash="";
+addEventListener("hashchange",route);
 draw();
 onSnapshot(query(collection(db,"posts"),orderBy("created","desc"),limit(200)),
  snap=>{data=snap.docs.map(d=>({id:d.id,...d.data()}));draw();bell()},
