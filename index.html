@@ -113,7 +113,7 @@ input[type=checkbox]{width:auto}
 <p>لا تنشر صور الوثائق ولا أرقامها. لا تدفع مالاً لمن يدّعي أنه وجد غرضك. سلّم الغرض في مكان عام بعد التأكد من العلامة السرية.</p>
 <details><summary>الشروط والخصوصية (مسودة تحتاج مراجعة قانونية)</summary>
 <p>أنت مسؤول عن صحة ما تكتب ومشروعية نشره. المنصة لا تستلم الأغراض ولا تحسم الملكية ولا تضمن الاسترجاع. يمكنها حذف المحتوى المخالف. لا تخص الأشخاص المفقودين ولا الحيوانات. البلاغ علني. الهاتف والعلامة السرية يُحفظان ولا يظهران للعامة، ويطّلع عليهما مدير المنصة فقط. لتعديل بلاغ أو حذفه راسل المدير. هذا لا يلغي أي التزام يفرضه القانون.</p></details>
-<footer>أحمد جماع - الجزائر<br>جانفي 2027<br><small>نسخة 7</small></footer>
+<footer>أحمد جماع - الجزائر<br>جانفي 2027<br><small>نسخة 8</small></footer>
 </main>
 <section id="pg" hidden><button type="button" id="back">→ رجوع إلى الواجهة</button><h2>الرسائل الواردة</h2><div id="rl"></div></section>
 <script type="module">
@@ -180,6 +180,8 @@ R.onsubmit=async e=>{
  btn.disabled=false;$("#msg").scrollIntoView({block:"center"});
 };
 onSnapshot(doc(db,"ann","main"),d=>{const t=d.data()?.text;$("#ann").hidden=!t;if(t){$("#at").textContent=t;$("#tk").textContent=t}});
+let msgIds=[],seen=[];
+try{seen=JSON.parse(localStorage.getItem("mfseen"))||[]}catch(e){}
 let user=null,admin=false,pics={},stop;
 function code(x){return x.num?(x.t=="مفقود"?"MF-":"MW-")+String(x.num).padStart(4,"0"):""}
 async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);let q=.7,u=c.toDataURL("image/jpeg",q);while(u.length>200000&&q>.2)u=c.toDataURL("image/jpeg",q-=.1);return u}
@@ -209,15 +211,19 @@ $("#as").onclick=()=>setDoc(doc(db,"ann","main"),{text:$("#an").value}).then(()=
 onAuthStateChanged(auth,async u=>{
  user=u;pics={};stop?.();stop=null;
  admin=!!u&&await getDoc(doc(db,"admins",u.uid)).then(v=>v.exists(),()=>false);
- $("#af").hidden=!!u;$("#me").hidden=!u;$("#adm").hidden=!admin;$("#nb").hidden=!admin;$("#cnt").textContent="0";$("#rl").textContent="";route();$("#mine").checked=false;
+ $("#af").hidden=!!u;$("#me").hidden=!u;$("#adm").hidden=!admin;$("#nb").hidden=!admin;msgIds=[];$("#rl").textContent="";route();$("#mine").checked=false;
  $("#who").textContent=u?u.email+" | رمز الحساب: "+u.uid:"";
  if(admin)stop=onSnapshot(query(collection(db,"replies"),orderBy("created","desc")),snap=>{
-  $("#cnt").textContent=snap.size;
+  msgIds=snap.docs.map(r=>r.id);count();
   const L=$("#rl");L.textContent="";if(snap.empty)el("p","لا توجد رسائل.",L);
   snap.forEach(r=>{const v=r.data(),d=el("div","",L);d.className="msg";el("b","✉️ "+v.title,d);el("div",v.msg,d);el("div","هاتف: "+v.phone,d);el("small",v.created?v.created.toDate().toLocaleString("ar-DZ"):"",d);sure(el("button","حذف",d),()=>writeBatch(db).delete(r.ref).commit())})});
  draw();bell();
 });
-function route(){const on=admin&&location.hash=="#messages";$("main").hidden=on;$("#pg").hidden=!on}
+function count(){
+ if(!$("#pg").hidden){seen=[...new Set([...seen,...msgIds])];try{localStorage.setItem("mfseen",JSON.stringify(seen))}catch(e){}}
+ const n=msgIds.filter(i=>!seen.includes(i)).length;$("#cnt").textContent=n;$("#cnt").hidden=!n;
+}
+function route(){const on=admin&&location.hash=="#messages";$("main").hidden=on;$("#pg").hidden=!on;count()}
 $("#nb").onclick=()=>{location.hash="messages";scrollTo(0,0)};
 $("#back").onclick=()=>location.hash="";
 addEventListener("hashchange",route);
