@@ -108,18 +108,19 @@ input[type=checkbox]{width:auto}
 <select id="so" aria-label="الترتيب"><option value="n">الأحدث أولاً</option><option value="o">الأقدم أولاً</option></select>
 </div>
 <div id="list"></div>
+<button type="button" id="more" hidden>عرض المزيد</button>
 
 <h2>للسلامة</h2>
 <p>لا تنشر صور الوثائق ولا أرقامها. لا تدفع مالاً لمن يدّعي أنه وجد غرضك. سلّم الغرض في مكان عام بعد التأكد من العلامة السرية.</p>
 <details><summary>الشروط والخصوصية (مسودة تحتاج مراجعة قانونية)</summary>
 <p>أنت مسؤول عن صحة ما تكتب ومشروعية نشره. المنصة لا تستلم الأغراض ولا تحسم الملكية ولا تضمن الاسترجاع. يمكنها حذف المحتوى المخالف. لا تخص الأشخاص المفقودين ولا الحيوانات. البلاغ علني. الهاتف والعلامة السرية يُحفظان ولا يظهران للعامة، ويطّلع عليهما مدير المنصة فقط. لتعديل بلاغ أو حذفه راسل المدير. هذا لا يلغي أي التزام يفرضه القانون.</p></details>
-<footer>أحمد جماع - الجزائر<br>جانفي 2027<br><small>نسخة 8</small></footer>
+<footer>أحمد جماع - الجزائر<br>جانفي 2027<br><small>نسخة 9</small></footer>
 </main>
 <section id="pg" hidden><button type="button" id="back">→ رجوع إلى الواجهة</button><h2>الرسائل الواردة</h2><div id="rl"></div></section>
 <script type="module">
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,writeBatch,runTransaction,getDoc,setDoc,updateDoc,serverTimestamp,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,writeBatch,where,getDocs,startAfter,runTransaction,getDoc,setDoc,updateDoc,serverTimestamp,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyDc4vN3zud1C9AC010uOz1fDdXPIKrR2lU",authDomain:"mafkoud-dz.firebaseapp.com",projectId:"mafkoud-dz",appId:"1:272763777360:web:ee62a03f31fea7ddfbfc55"});
 const db=getFirestore(app),auth=getAuth(app);
 const W="أدرار|الشلف|الأغواط|أم البواقي|باتنة|بجاية|بسكرة|بشار|البليدة|البويرة|تمنراست|تبسة|تلمسان|تيارت|تيزي وزو|الجزائر|الجلفة|جيجل|سطيف|سعيدة|سكيكدة|سيدي بلعباس|عنابة|قالمة|قسنطينة|المدية|مستغانم|المسيلة|معسكر|ورقلة|وهران|البيض|إليزي|برج بوعريريج|بومرداس|الطارف|تندوف|تيسمسيلت|الوادي|خنشلة|سوق أهراس|تيبازة|ميلة|عين الدفلى|النعامة|عين تموشنت|غرداية|غليزان|تيميمون|برج باجي مختار|أولاد جلال|بني عباس|عين صالح|عين قزام|تقرت|جانت|المغير|المنيعة|أفلو|بريكة|القنطرة|بئر العاتر|العريشة|قصر الشلالة|عين وسارة|مسعد|قصر البخاري|بوسعادة|الأبيض سيدي الشيخ".split("|");
@@ -183,6 +184,14 @@ onSnapshot(doc(db,"ann","main"),d=>{const t=d.data()?.text;$("#ann").hidden=!t;i
 let msgIds=[],seen=[];
 try{seen=JSON.parse(localStorage.getItem("mfseen"))||[]}catch(e){}
 let user=null,admin=false,pics={},stop;
+const all=new Map();let cursor,timer;
+function merge(){const at=x=>x.created?x.created.toMillis():Infinity;data=[...all.values()].sort((a,b)=>at(b)-at(a));draw();bell()}
+function add(snap){snap.docs.forEach(d=>all.set(d.id,{id:d.id,...d.data()}));merge()}
+$("#more").onclick=async()=>{const snap=await getDocs(query(collection(db,"posts"),orderBy("created","desc"),startAfter(cursor),limit(30)));cursor=snap.docs.at(-1)||cursor;$("#more").hidden=snap.size<30;add(snap)};
+$("#q").addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>{
+ const m=$("#q").value.trim().match(/^(mf|mw)-?0*(\d+)$/i);
+ if(m)getDocs(query(collection(db,"posts"),where("t","==",m[1].toLowerCase()=="mf"?"مفقود":"موجود"),where("num","==",+m[2]))).then(add);
+},700)});
 function code(x){return x.num?(x.t=="مفقود"?"MF-":"MW-")+String(x.num).padStart(4,"0"):""}
 async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);let q=.7,u=c.toDataURL("image/jpeg",q);while(u.length>200000&&q>.2)u=c.toDataURL("image/jpeg",q-=.1);return u}
 function sure(btn,run){btn.onclick=()=>{if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent="اضغط مرة أخرى للتأكيد";return}run().catch(()=>$("#msg").textContent="لم تنجح العملية.")}}
@@ -192,13 +201,13 @@ function extra(x,d){
   (pics[x.id]??=getDoc(doc(db,"images",x.id)).then(v=>v.data(),()=>null)).then(v=>{if(!v)return;im.src=v.data;im.hidden=false;
    if(admin&&!v.ok){const k=el("button","وافق على الصورة",d);k.onclick=async()=>{await updateDoc(doc(db,"images",x.id),{ok:true});delete pics[x.id];draw()}}})}
  if(admin||(user&&x.uid==user.uid)){
-  if(!x.done)sure(el("button","تم استرجاعه",d),()=>updateDoc(doc(db,"posts",x.id),{done:true}));
-  sure(el("button","حذف",d),()=>{const w=writeBatch(db);for(const c of ["posts","private","images"])w.delete(doc(db,c,x.id));return w.commit()});
+  if(!x.done)sure(el("button","تم استرجاعه",d),()=>updateDoc(doc(db,"posts",x.id),{done:true}).then(()=>{x.done=true;merge()}));
+  sure(el("button","حذف",d),()=>{const w=writeBatch(db);for(const c of ["posts","private","images"])w.delete(doc(db,c,x.id));return w.commit().then(()=>{all.delete(x.id);merge()})});
  }
  if(admin){const k=el("button","بيانات صاحب البلاغ",d);k.onclick=async()=>{const v=(await getDoc(doc(db,"private",x.id))).data();k.textContent=v?"هاتف: "+v.phone+" | العلامة: "+v.secret:"لا توجد"}}
 }
 function bell(){
- $("#stats").textContent="مفقود: "+data.filter(x=>x.t=="مفقود").length+" | موجود: "+data.filter(x=>x.t=="موجود").length+" | مسترجع: "+data.filter(x=>x.done).length;
+ $("#stats").textContent="من المعروض، مفقود: "+data.filter(x=>x.t=="مفقود").length+" | موجود: "+data.filter(x=>x.t=="موجود").length+" | مسترجع: "+data.filter(x=>x.done).length;
  const n=user?data.filter(x=>x.uid==user.uid&&!x.done&&data.some(y=>y.t!=x.t&&!y.done&&y.w==x.w&&y.cat==x.cat)).length:0;
  $("#bell").textContent=n?"🔔 "+n+" من بلاغاتك لها تشابه محتمل":"";
 }
@@ -206,7 +215,7 @@ $("#af").onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new Fo
  try{await (e.submitter.name=="up"?createUserWithEmailAndPassword:signInWithEmailAndPassword)(auth,o.email,o.pass);$("#am").textContent="";e.target.reset()}
  catch(err){$("#am").textContent="لم ينجح. تأكد من البريد وكلمة السر."}};
 $("#out").onclick=()=>signOut(auth);
-$("#mine").onchange=draw;
+$("#mine").onchange=()=>{draw();if($("#mine").checked&&user)getDocs(query(collection(db,"posts"),where("uid","==",user.uid))).then(add)};
 $("#as").onclick=()=>setDoc(doc(db,"ann","main"),{text:$("#an").value}).then(()=>$("#as").textContent="حُفظ ✓");
 onAuthStateChanged(auth,async u=>{
  user=u;pics={};stop?.();stop=null;
@@ -228,8 +237,8 @@ $("#nb").onclick=()=>{location.hash="messages";scrollTo(0,0)};
 $("#back").onclick=()=>location.hash="";
 addEventListener("hashchange",route);
 draw();
-onSnapshot(query(collection(db,"posts"),orderBy("created","desc"),limit(200)),
- snap=>{data=snap.docs.map(d=>({id:d.id,...d.data()}));draw();bell()},
+onSnapshot(query(collection(db,"posts"),orderBy("created","desc"),limit(30)),
+ snap=>{if(!cursor){cursor=snap.docs.at(-1);$("#more").hidden=snap.size<30}add(snap)},
  ()=>$("#msg").textContent="تعذر تحميل البلاغات.");
 </script>
 </body>
